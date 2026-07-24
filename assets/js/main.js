@@ -8,8 +8,9 @@
 import { AXES, nextMode, MODE_LABEL, MODE_HINT, SCENES, SCENES_FR, weightOf, clamp, lerp } from './config.js';
 import * as F from './format.js';
 import { Renderer } from './gl.js';
-import { Ages } from './modes/ages.js';
 import { Drone } from './audio.js';
+/* the ages mode (three.js + all its generated textures, ~700 KB + heavy setup)
+ * is loaded lazily on first use, so the default space mode boots fast */
 
 const $ = s => document.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,9 +35,17 @@ const state = {
 };
 
 const renderer = new Renderer(el.stage);
-const ages = new Ages(el.agesRoot);
-window.__ages = ages;
 window.__renderer = renderer;
+let ages = null;
+async function ensureAges() {
+  if (!ages) {
+    const { Ages } = await import('./modes/ages.js');   // pulls in three.js only now
+    ages = new Ages(el.agesRoot);
+    window.__ages = ages;
+    await ages.load();
+  }
+  return ages;
+}
 const drone = new Drone();
 let UI = {}, CARDS = {}, LANDMARKS = {};
 
@@ -44,6 +53,7 @@ let UI = {}, CARDS = {}, LANDMARKS = {};
  * to know which one is running. For ages, position is a slice index. */
 function axis() {
   if (state.mode !== 'a') return AXES[state.mode];
+  if (!ages) return { kind: 'slices', min: 0, max: 1, span: 1, trackH: 0, unit: '' };
   return { kind: 'slices', min: 0, max: ages.span, span: ages.span, trackH: ages.trackH, unit: '' };
 }
 
@@ -302,10 +312,11 @@ function applyLang(l) {
   fillUI();
   buildCards();
   buildGoto();
-  if (state.mode === 'a') ages.index = -1;      // force the slice labels to re-read
+  if (state.mode === 'a' && ages) ages.index = -1;   // force the slice labels to re-read
   invalidateHUD();
 }
-function applyMode(m) {
+async function applyMode(m) {
+  if (m === 'a') { el.mode.textContent = '…'; await ensureAges(); }   // lazy-load the ages mode on first entry
   state.mode = m;
   el.body.dataset.mode = m;
   const ax = axis();
@@ -316,8 +327,7 @@ function applyMode(m) {
   scrollTo({ top: 0, behavior: 'instant' });
   state.target = state.shown = ax.min;
   state.decade = null;
-  ages.show(m === 'a');
-  ages.index = -1;
+  if (ages) { ages.show(m === 'a'); ages.index = -1; }
   invalidateHUD();
   history.replaceState(null, '', `#m=${m}`);
 }
@@ -360,8 +370,7 @@ function frame(now) {
     if (state.mode === 'a') {
       /* drive the slice build/seam every frame — updateHUD stops calling
        * ages.update once the scroll settles, which would leave past null */
-      ages.update(ages.span ? state.shown / ages.span : 0);
-      ages.render(t);
+      if (ages) { ages.update(ages.span ? state.shown / ages.span : 0); ages.render(t); }
     } else renderer.render({ time: t, e: state.shown, mode: state.mode === 't' ? 1 : 0, pointer: smooth, ping });
   }
   requestAnimationFrame(frame);
@@ -380,7 +389,6 @@ async function boot() {
     fetch('assets/data/space.cards.json').then(r => r.json()),
     fetch('assets/data/time.cards.json').then(r => r.json()),
     fetch('assets/data/landmarks.json').then(r => r.json()),
-    ages.load(),
   ]);
   UI = ui; CARDS = { e: space, t: time }; LANDMARKS = landmarks;
 
@@ -400,7 +408,7 @@ async function boot() {
   document.addEventListener('click', e => { if (!e.target.closest('#goto')) el.goto.hidden = true; });
   addEventListener('keydown', e => { if (e.key === 'Escape') el.goto.hidden = true; });
   addEventListener('scroll', () => { readScroll(); updateHash(); }, { passive: true });
-  addEventListener('resize', () => { buildCards(); readScroll(); ages.resize(); });
+  addEventListener('resize', () => { buildCards(); readScroll(); if (ages) ages.resize(); });
   for (const ev of ['wheel', 'touchmove', 'keydown']) {
     addEventListener(ev, () => { if (state.cruising) setCruise(false); }, { passive: true });
   }
@@ -416,6 +424,11 @@ async function boot() {
     state.shown = state.target;
   }
   requestAnimationFrame(frame);
+
+  /* warm the ages module (three.js) during idle time, after first paint, so the
+   * initial load stays light but switching to ages is still snappy */
+  if (state.mode !== 'a' && 'requestIdleCallback' in window)
+    requestIdleCallback(() => import('./modes/ages.js').catch(() => {}), { timeout: 6000 });
 }
 
 boot();
