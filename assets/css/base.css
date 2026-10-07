@@ -132,6 +132,20 @@ sup { font-size: .68em; }
 #outro .fine { margin-top: 44px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
 #outro a { color: var(--accent); }
 
+/* ---------------- about ---------------- */
+/* static copy in both languages, shown according to <html lang> */
+#about {
+  position: relative; z-index: 2; background: var(--black);
+  border-top: 1px solid var(--faint); padding: 18vh 24px;
+}
+#about > div { max-width: 62ch; margin: 0 auto; }
+#about .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--dim); }
+#about h2 { margin-top: 18px; font-family: var(--air); font-weight: 100; text-transform: uppercase; font-size: clamp(28px, 4vw, 44px); letter-spacing: .22em; color: var(--ink); }
+#about p:not(.kicker) { margin-top: 26px; font-size: 16px; line-height: 1.75; color: color-mix(in oklab, var(--ink) 88%, var(--dim)); }
+#about p.stack { margin-top: 30px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--dim); }
+#about a { color: var(--accent); }
+html[lang="fr"] #about [lang="en"], html:not([lang="fr"]) #about [lang="fr"] { display: none; }
+
 /* the whole page respects a reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
