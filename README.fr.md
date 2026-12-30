@@ -26,13 +26,14 @@ La page est en français et en anglais. Elle a aussi un menu de repères, des li
 
 ## Fonctionnement
 
-- L'univers et la plage sont dessinés par un seul fragment shader. Il n'y a ni image ni vidéo. Voir [`scene.frag`](assets/glsl/scene.frag).
+- L'univers et la plage sont dessinés par des fragment shaders. Il n'y a ni image ni vidéo. Voir [`scene.frag`](assets/glsl/scene.frag).
+- Chaque scène est compilée à part, en arrière-plan, quand le défilement s'en approche. Voir [`gl.js`](assets/js/gl.js).
 - Le village est construit par le code, sur le même plan à chaque époque. Chaque époque transforme les bâtiments déjà en place. Voir [`town.js`](assets/js/modes/town.js).
 - La ligne entre deux époques est un plan de coupe qui glisse dans la scène 3D, où les deux villages sont présents en même temps. Voir [`ages.js`](assets/js/modes/ages.js).
 - three.js n'est chargé que pour le village, donc le premier voyage démarre sans lui.
 - Il n'y a pas d'étape de construction. Le navigateur charge les modules tels quels.
 
-La première visite peut rester un moment sur un écran noir, surtout sous Windows, le temps que le pilote graphique prépare le shader.
+À la première visite, une scène peut mettre quelques secondes à apparaître si on saute directement dessus. La plage est la plus longue, une vingtaine de secondes sous Windows. La page reste utilisable et indique ce qu'elle prépare.
 
 ## Lancer le projet
 

@@ -5,7 +5,7 @@
 <title>MAGNITUDE — The Universe in One Scrollbar</title>
 <link rel="canonical" href="https://www.altaxia.fr/magnitude/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Three journeys in one scrollbar: the observable universe from inside a proton, the 13.8 billion years since the Big Bang, and one town square redrawn every fifty years.">
+<meta name="description" content="Three journeys in one scrollbar: the observable universe from inside a proton, a day at the beach from midnight to midnight, and one town square redrawn every fifty years.">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/cards.css">
 <link rel="stylesheet" href="assets/css/hud.css">
@@ -14,7 +14,7 @@
 </head>
 <body>
 
-<!-- the two logarithmic modes are one fragment shader; the ages mode is SVG -->
+<!-- the space and time modes are fragment shaders; the ages mode is three.js -->
 <canvas id="stage" aria-label="A continuous animated zoom through the scales of the universe, following your scroll position."></canvas>
 <div id="ages" hidden></div>
 
@@ -52,8 +52,8 @@
     <p class="kicker" lang="fr">À propos de cette démo</p>
     <p class="kicker" lang="en">About this demo</p>
     <h2 id="about-title">Magnitude</h2>
-    <p lang="fr">Magnitude fait tenir trois voyages dans une seule barre de défilement. Le premier zoome en continu de l’intérieur d’un proton jusqu’au bord de l’univers observable. Le deuxième remonte les 13,8 milliards d’années depuis le Big Bang : le plasma, les âges sombres, les premières étoiles, le Soleil. Le troisième montre une place de village redessinée tous les cinquante ans de l’an 1000 à 2050, sans que la caméra bouge. Les deux premiers modes partagent un seul fragment shader, et chaque tranche de 900 pixels de défilement multiplie le champ de vision par dix.</p>
-    <p lang="en">Magnitude fits three journeys into a single scrollbar. The first zooms continuously from inside a proton out to the edge of the observable universe. The second runs through the 13.8 billion years since the Big Bang: the plasma, the dark ages, the first stars, the Sun. The third shows one village square redrawn every fifty years from the year 1000 to 2050, while the camera never moves. The first two modes share a single fragment shader, and every 900 pixels of scrolling multiplies the field of view by ten.</p>
+    <p lang="fr">Magnitude fait tenir trois voyages dans une seule barre de défilement. Le premier zoome en continu de l’intérieur d’un proton jusqu’au bord de l’univers observable. Dans ce voyage, chaque tranche de 900 pixels de défilement multiplie le champ de vision par dix. Le deuxième déroule une journée à la plage, de minuit à minuit : le soleil et la lune traversent le ciel, la lumière tourne et la mer répond. Le troisième montre une place de village redessinée tous les cinquante ans, de l’an 1000 à 2150, sans que la caméra bouge. L’univers et la plage sont dessinés par des shaders, le village est construit en 3D par le code.</p>
+    <p lang="en">Magnitude fits three journeys into a single scrollbar. The first zooms continuously from inside a proton out to the edge of the observable universe. On this journey, every 900 pixels of scrolling multiplies the field of view by ten. The second is a day at the beach, from midnight to midnight: the sun and the moon cross the sky, the light turns and the sea answers. The third shows one village square redrawn every fifty years, from the year 1000 to 2150, while the camera never moves. The universe and the beach are drawn by shaders, and the village is built in 3D by the code.</p>
     <p class="stack" lang="fr">WebGL2, three.js, Web Audio. Conçu et codé par <a href="https://www.altaxia.fr/">Altaxia</a>.</p>
     <p class="stack" lang="en">WebGL2, three.js, Web Audio. Designed and coded by <a href="https://www.altaxia.fr/">Altaxia</a>.</p>
   </div>
@@ -71,6 +71,8 @@
   </div>
   <div id="ruler"><div class="line"></div><div id="cursor"></div></div>
 </div>
+
+<p id="preparing" role="status"></p>
 
 <div id="goto" hidden>
   <div id="goto-title"></div>

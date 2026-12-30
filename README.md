@@ -26,13 +26,14 @@ The page is in English and French. It also has a menu of landmarks, links to any
 
 ## How it works
 
-- The universe and the beach are drawn by a single fragment shader. There is no picture and no video. See [`scene.frag`](assets/glsl/scene.frag).
+- The universe and the beach are drawn by fragment shaders. There is no picture and no video. See [`scene.frag`](assets/glsl/scene.frag).
+- Each scene is compiled on its own, in the background, as the scroll gets near it. See [`gl.js`](assets/js/gl.js).
 - The town is built in code from the same plan for every period. Each period restyles the buildings that already stand there. See [`town.js`](assets/js/modes/town.js).
 - The line between two periods is a clipping plane that slides across the 3D scene, with both towns present at once. See [`ages.js`](assets/js/modes/ages.js).
 - three.js is only loaded for the town, so the first journey starts without it.
 - There is no build step. The browser loads the modules as they are.
 
-The first visit can stay on a black screen for a while, especially on Windows, while the graphics driver prepares the shader.
+On a first visit, a scene can take a few seconds to appear if you jump straight to it. The beach takes the longest, about twenty seconds on Windows. The page stays usable and says what it is preparing.
 
 ## Run it
 

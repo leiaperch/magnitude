@@ -49,6 +49,12 @@
   color: var(--accent); transition: color .6s;
 }
 
+#preparing {
+  position: fixed; left: 0; right: 0; top: 104px; margin: 0; z-index: 4; pointer-events: none;
+  text-align: center; font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em;
+  color: var(--ink); text-shadow: 0 0 6px #000;
+}
+
 #readout {
   position: fixed; right: 24px; bottom: 84px; text-align: right;
   font-family: var(--mono); font-variant-numeric: tabular-nums;

@@ -23,6 +23,7 @@ const el = {
   roObj: $('#ro-obj'), ruler: $('#ruler'), cursor: $('#cursor'),
   goto: $('#goto'), gotoTitle: $('#goto-title'), gotoList: $('#goto-list'),
   human: $('#human'), outro: $('#outro'),
+  preparing: $('#preparing'),
   mode: $('#mode'), lang: $('#lang'), voyage: $('#voyage'), sound: $('#sound'),
 };
 
@@ -371,9 +372,22 @@ function frame(now) {
       /* drive the slice build/seam every frame — updateHUD stops calling
        * ages.update once the scroll settles, which would leave past null */
       if (ages) { ages.update(ages.span ? state.shown / ages.span : 0); ages.render(t); }
-    } else renderer.render({ time: t, e: state.shown, mode: state.mode === 't' ? 1 : 0, pointer: smooth, ping });
+    } else renderer.render({ time: t, e: state.shown, target: state.target, mode: state.mode === 't' ? 1 : 0, pointer: smooth, ping });
   }
+  showPreparing(state.mode !== 'a' && renderer.preparing);
   requestAnimationFrame(frame);
+}
+
+/* the note only appears once a scene has kept the visitor waiting */
+const PREPARING_DELAY_MS = 400;
+let preparingSince = 0;
+function showPreparing(on) {
+  const now = performance.now();
+  if (!on) preparingSince = 0;
+  else if (!preparingSince) preparingSince = now;
+  const text = preparingSince && now - preparingSince > PREPARING_DELAY_MS
+    ? (state.lang === 'fr' ? 'Préparation de la scène…' : 'Preparing the scene…') : '';
+  if (el.preparing.textContent !== text) el.preparing.textContent = text;
 }
 
 function setCruise(on) {

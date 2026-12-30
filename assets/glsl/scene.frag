@@ -1,6 +1,10 @@
 #version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform float uE; uniform float uFinal; uniform float uMode;
+/* gl.js compiles this file once per scene, defining SCENE_FN (a scene of the
+   space axis) or BEACH (the whole time axis). uWeight is the scene's share of
+   the frame; uFirst is 1 on the pass that carries the background and the ping. */
+uniform vec2 uRes; uniform float uTime; uniform float uE; uniform float uFinal;
+uniform float uWeight; uniform float uFirst;
 uniform vec2 uPointer; uniform vec4 uPing;
 out vec4 O;
 
@@ -26,16 +30,8 @@ float ridge(vec2 p) {
   return v;
 }
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
-float wband(float e, float lo, float hi) {
-  if (e < lo || e > hi) return 0.0;
-  return min(1.0, (e - lo) / 0.7) * min(1.0, (hi - e) / 0.7);
-}
-float wbandR(float e, float lo, float hi, float r) {
-  if (e < lo || e > hi) return 0.0;
-  return min(1.0, (e - lo) / r) * min(1.0, (hi - e) / r);
-}
 /* local zoom: content drawn at its own scale keeps shrinking as gE grows.
-   gE tracks uE in space mode; time mode sets it per reused scene. */
+   gE tracks uE. */
 float gE = 0.0;
 float zoomFor(float eCenter) { return pow(10.0, clamp(gE - eCenter, -2.2, 2.2)); }
 
@@ -725,29 +721,14 @@ void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
   uv += uPointer * vec2(0.018, -0.018);
   float t = uTime;
-  float e = uE;
   gE = uE;
 
-  vec3 col = vec3(0.008, 0.010, 0.020);
-
-  float w;
-  if (uMode < 0.5) {
-  w = wband(e, -17.0, -14.8); if (w > 0.002) col += w * scFoam(uv, t);
-  w = wband(e, -15.6, -13.6); if (w > 0.002) col += w * scNucleus(uv, t);
-  w = wband(e, -13.8,  -9.6); if (w > 0.002) col += w * scAtom(uv, t);
-  w = wband(e,  -9.6,  -7.6); if (w > 0.002) col += w * scHelix(uv, t);
-  w = wband(e,  -7.6,  -4.6); if (w > 0.002) col += w * scCell(uv, t);
-  w = wband(e,  -4.8,  -2.4); if (w > 0.002) col += w * scScreen(uv, t);
-  w = wband(e,  -2.4,   1.6); if (w > 0.002) col += w * scHuman(uv, t);
-  w = wband(e,   1.4,   5.6); if (w > 0.002) col += w * scCity(uv, t);
-  w = wband(e,   4.8,   8.4); if (w > 0.002) col += w * scPlanet(uv, t);
-  w = wband(e,   8.4,  14.2); if (w > 0.002) col += w * scSystem(uv, t);
-  w = wband(e,  14.2,  19.4); if (w > 0.002) col += w * scStars(uv, t);
-  w = wband(e,  19.4,  23.2); if (w > 0.002) col += w * scGalaxy(uv, t);
-  w = wband(e,  23.2,  26.9); if (w > 0.002) col += w * scWeb(uv, t);
-  } else {
-  col = scBeach(uv, t, clamp(e, 0.0, 24.0));   // the slider is the hour of the day, 0–24
-  }
+#ifdef BEACH
+  vec3 col = uWeight * scBeach(uv, t, clamp(uE, 0.0, 24.0));   // the slider is the hour of the day, 0–24
+#else
+  vec3 col = uFirst * vec3(0.008, 0.010, 0.020);
+  if (uWeight > 0.002) col += uWeight * SCENE_FN(uv, t);
+#endif
 
   // sonar ping on click
   float age = t - uPing.z;
@@ -755,7 +736,7 @@ void main() {
     vec2 pc = (uPing.xy * uRes / uRes.y) - 0.5 * uRes / uRes.y;
     float d = length(uv - uPointer * vec2(0.018, -0.018) - pc);
     float ring = exp(-abs(d - age * 0.55) * 26.0) * exp(-age * 2.0);
-    col += vec3(0.9, 0.95, 1.0) * ring * 0.5;
+    col += uFirst * vec3(0.9, 0.95, 1.0) * ring * 0.5;
   }
 
   col = max(col, 0.0);
